@@ -52,6 +52,8 @@ public class Hud {
             if (death != null) info.add("Смерть: " + death);
         }
         if (c.cps) info.add("CPS: " + leftClicks.size() + " | " + rightClicks.size());
+        if (c.triggerbot) info.add("TriggerBot: ВКЛ");
+        if (c.freecam) info.add("FreeCam: ВКЛ");
         y = panel(ctx, mc, info, 4, y);
 
         if (c.marksList) {

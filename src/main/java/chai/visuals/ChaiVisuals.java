@@ -16,7 +16,7 @@ import org.lwjgl.glfw.GLFW;
 
 public class ChaiVisuals implements ClientModInitializer {
     public static Config config;
-    private KeyBinding menuKey, hudKey, zoomKey, markKey;
+    private KeyBinding menuKey, hudKey, zoomKey, markKey, triggerBotKey, freeCamKey;
     private Integer oldFov;
     private boolean gaveNightVision;
 
@@ -27,6 +27,9 @@ public class ChaiVisuals implements ClientModInitializer {
         hudKey = key("hud", GLFW.GLFW_KEY_R);
         zoomKey = key("zoom", GLFW.GLFW_KEY_C);
         markKey = key("mark", GLFW.GLFW_KEY_B);
+        triggerBotKey = key("triggerbot", GLFW.GLFW_KEY_X);
+        freeCamKey = key("freecam", GLFW.GLFW_KEY_Z);
+
         HudElementRegistry.addLast(Identifier.of("chaivisuals", "hud"), (context, tick) -> Hud.render(context));
         HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (context, tick) -> {
             if (config.crosshair == 0) vanilla.render(context, tick);
@@ -61,6 +64,18 @@ public class ChaiVisuals implements ClientModInitializer {
             config.save();
         }
         while (markKey.wasPressed()) addMark(client);
+        while (triggerBotKey.wasPressed()) {
+            config.triggerbot = !config.triggerbot;
+            config.save();
+            client.player.sendMessage(Text.literal("TriggerBot: " + (config.triggerbot ? "ВКЛ" : "ВЫКЛ")), true);
+        }
+        while (freeCamKey.wasPressed()) {
+            FreeCam.toggle(client);
+            client.player.sendMessage(Text.literal("FreeCam: " + (config.freecam ? "ВКЛ" : "ВЫКЛ")), true);
+        }
+
+        TriggerBot.tick(client);
+        FreeCam.tick(client);
 
         // fullbright: client-side night vision, never removes a real potion effect
         if (config.fullbright) {

@@ -1,5 +1,6 @@
 package chai.visuals;
 
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
@@ -8,7 +9,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 public class MenuScreen extends Screen {
-    private static final int W = 320, H = 192;
+    private static final int W = 320, H = 216;
     private static final String[] CROSSHAIRS = {"обычный", "крест", "точка", "уголки"};
     private int count;
 
@@ -19,6 +20,7 @@ public class MenuScreen extends Screen {
     @Override
     protected void init() {
         Config c = ChaiVisuals.config;
+        MinecraftClient mc = MinecraftClient.getInstance();
         count = 0;
         toggle("HUD", () -> c.hud, () -> c.hud = !c.hud);
         toggle("Вотермарка", () -> c.watermark, () -> c.watermark = !c.watermark);
@@ -30,6 +32,8 @@ public class MenuScreen extends Screen {
         toggle("CPS", () -> c.cps, () -> c.cps = !c.cps);
         toggle("Fullbright", () -> c.fullbright, () -> c.fullbright = !c.fullbright);
         toggle("Список меток", () -> c.marksList, () -> c.marksList = !c.marksList);
+        toggle("TriggerBot [X]", () -> c.triggerbot, () -> c.triggerbot = !c.triggerbot);
+        toggle("FreeCam [Z]", () -> c.freecam, () -> FreeCam.setEnabled(mc, !c.freecam));
         add(() -> "Прицел: " + CROSSHAIRS[Math.floorMod(c.crosshair, CROSSHAIRS.length)], null,
                 () -> c.crosshair = Math.floorMod(c.crosshair + 1, CROSSHAIRS.length));
         add(() -> "Цвет: " + Style.themeName(), null, Style::nextTheme);

@@ -2,5 +2,7 @@
   "key.chaivisuals.menu": "Chai Client: меню",
   "key.chaivisuals.hud": "Chai Client: HUD",
   "key.chaivisuals.zoom": "Chai Client: зум",
-  "key.chaivisuals.mark": "Chai Client: метка"
+  "key.chaivisuals.mark": "Chai Client: метка",
+  "key.chaivisuals.triggerbot": "Chai Client: триггербот",
+  "key.chaivisuals.freecam": "Chai Client: фрикам"
 }

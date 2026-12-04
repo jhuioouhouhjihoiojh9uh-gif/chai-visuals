@@ -3,8 +3,9 @@
   "id": "chaivisuals",
   "version": "2.0.0",
   "name": "Chai Client",
-  "description": "HUD, zoom, fullbright and manual waypoints",
+  "description": "HUD, zoom, fullbright, manual waypoints, legit triggerbot and freecam",
   "environment": "client",
   "entrypoints": { "client": ["chai.visuals.ChaiVisuals"] },
+  "mixins": ["chaivisuals.mixins.json"],
   "depends": { "fabricloader": ">=0.18.0", "minecraft": "1.21.11", "java": ">=21", "fabric-api": "*" }
 }

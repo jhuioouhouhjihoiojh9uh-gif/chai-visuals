@@ -12,7 +12,7 @@ import java.util.List;
 public class Config {
     public boolean hud = true, info = true, armor = true, cooldown = true,
             cps = true, keys = true, fullbright = false, marksList = true,
-            watermark = true, effects = true;
+            watermark = true, effects = true, triggerbot = false, freecam = false;
     public int theme = 0, crosshair = 1;
     public List<Mark> marks = new ArrayList<>();
 

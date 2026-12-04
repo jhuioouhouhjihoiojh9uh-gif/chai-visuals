@@ -2,5 +2,7 @@
   "key.chaivisuals.menu": "Chai Client: menu",
   "key.chaivisuals.hud": "Chai Client: HUD",
   "key.chaivisuals.zoom": "Chai Client: zoom",
-  "key.chaivisuals.mark": "Chai Client: waypoint"
+  "key.chaivisuals.mark": "Chai Client: waypoint",
+  "key.chaivisuals.triggerbot": "Chai Client: triggerbot",
+  "key.chaivisuals.freecam": "Chai Client: freecam"
 }
