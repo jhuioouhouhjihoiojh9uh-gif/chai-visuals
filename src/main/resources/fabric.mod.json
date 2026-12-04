@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "chaivisuals",
-  "version": "1.0.0",
-  "name": "Chai Visuals",
+  "version": "2.0.0",
+  "name": "Chai Client",
   "description": "HUD, zoom, fullbright and manual waypoints",
   "environment": "client",
   "entrypoints": { "client": ["chai.visuals.ChaiVisuals"] },

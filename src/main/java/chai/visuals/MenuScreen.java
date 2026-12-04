@@ -2,69 +2,63 @@ package chai.visuals;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 
 public class MenuScreen extends Screen {
-    private int row;
+    private static final int W = 320, H = 192;
+    private static final String[] CROSSHAIRS = {"обычный", "крест", "точка", "уголки"};
+    private int count;
 
     public MenuScreen() {
-        super(Text.literal("Chai Visuals"));
+        super(Text.literal("Chai Client"));
     }
 
     @Override
     protected void init() {
         Config c = ChaiVisuals.config;
-        row = 0;
+        count = 0;
         toggle("HUD", () -> c.hud, () -> c.hud = !c.hud);
+        toggle("Вотермарка", () -> c.watermark, () -> c.watermark = !c.watermark);
         toggle("Инфо", () -> c.info, () -> c.info = !c.info);
         toggle("Броня", () -> c.armor, () -> c.armor = !c.armor);
+        toggle("Эффекты", () -> c.effects, () -> c.effects = !c.effects);
+        toggle("Клавиши", () -> c.keys, () -> c.keys = !c.keys);
         toggle("Перезарядка", () -> c.cooldown, () -> c.cooldown = !c.cooldown);
         toggle("CPS", () -> c.cps, () -> c.cps = !c.cps);
-        toggle("Клавиши", () -> c.keys, () -> c.keys = !c.keys);
         toggle("Fullbright", () -> c.fullbright, () -> c.fullbright = !c.fullbright);
         toggle("Список меток", () -> c.marksList, () -> c.marksList = !c.marksList);
-        button("Поставить метку", () -> ChaiVisuals.addMark(client));
-        button("Удалить метки этого мира", () -> {
+        add(() -> "Прицел: " + CROSSHAIRS[Math.floorMod(c.crosshair, CROSSHAIRS.length)], null,
+                () -> c.crosshair = Math.floorMod(c.crosshair + 1, CROSSHAIRS.length));
+        add(() -> "Цвет: " + Style.themeName(), null, Style::nextTheme);
+        add(() -> "Поставить метку", null, () -> ChaiVisuals.addMark(client));
+        add(() -> "Удалить метки мира", null, () -> {
             String world = ChaiVisuals.worldId(client);
             c.marks.removeIf(m -> world.equals(m.world));
-            c.save();
         });
     }
 
-    private void toggle(String name, BooleanSupplier value, Runnable flip) {
-        addDrawableChild(ButtonWidget.builder(label(name, value.getAsBoolean()), b -> {
-            flip.run();
-            ChaiVisuals.config.save();
-            b.setMessage(label(name, value.getAsBoolean()));
-        }).dimensions(x(), y(), 150, 20).build());
-        row++;
+    private void toggle(String name, BooleanSupplier state, Runnable flip) {
+        add(() -> name, state, flip);
     }
 
-    private void button(String name, Runnable action) {
-        addDrawableChild(ButtonWidget.builder(Text.literal(name), b -> action.run())
-                .dimensions(x(), y(), 150, 20).build());
-        row++;
-    }
-
-    private static Text label(String name, boolean on) {
-        return Text.literal(name + (on ? ": вкл" : ": выкл"));
-    }
-
-    private int x() {
-        return width / 2 - 154 + (row % 2) * 158;
-    }
-
-    private int y() {
-        return 40 + (row / 2) * 24;
+    private void add(Supplier<String> label, BooleanSupplier state, Runnable action) {
+        int x = (width - W) / 2 + 8 + (count % 2) * 156;
+        int y = (height - H) / 2 + 30 + (count / 2) * 22;
+        addDrawableChild(new ChaiButton(x, y, 148, 20, label, state, action));
+        count++;
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        int x = (width - W) / 2, y = (height - H) / 2;
+        Style.round(context, x, y, W, H, Style.PANEL);
+        context.fill(x + 8, y + 23, x + W - 8, y + 24, Style.accent());
+        context.drawTextWithShadow(textRenderer, "Chai Client", x + 10, y + 9, Style.accent());
+        context.drawTextWithShadow(textRenderer, "2.0", x + W - 10 - textRenderer.getWidth("2.0"), y + 9, Style.DIM);
         super.render(context, mouseX, mouseY, delta);
-        context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 20, 0xFFD89A4E);
     }
 
     @Override

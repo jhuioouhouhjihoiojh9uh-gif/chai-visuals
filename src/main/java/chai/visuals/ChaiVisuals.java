@@ -4,6 +4,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -27,6 +28,10 @@ public class ChaiVisuals implements ClientModInitializer {
         zoomKey = key("zoom", GLFW.GLFW_KEY_C);
         markKey = key("mark", GLFW.GLFW_KEY_B);
         HudElementRegistry.addLast(Identifier.of("chaivisuals", "hud"), (context, tick) -> Hud.render(context));
+        HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (context, tick) -> {
+            if (config.crosshair == 0) vanilla.render(context, tick);
+            else Hud.crosshair(context);
+        });
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
 
@@ -36,13 +41,16 @@ public class ChaiVisuals implements ClientModInitializer {
     }
 
     private void tick(MinecraftClient client) {
-        // zoom: temporarily lower FOV while the key is held
-        if (zoomKey.isPressed() && oldFov == null) {
-            oldFov = client.options.getFov().getValue();
-            client.options.getFov().setValue(30);
-        } else if (!zoomKey.isPressed() && oldFov != null) {
-            client.options.getFov().setValue(oldFov);
-            oldFov = null;
+        // smooth zoom: step the FOV towards 30 while held, then back
+        if (zoomKey.isPressed()) {
+            if (oldFov == null) oldFov = client.options.getFov().getValue();
+            int fov = client.options.getFov().getValue();
+            if (fov > 30) client.options.getFov().setValue(Math.max(30, fov - Math.max(1, (fov - 30) / 2)));
+        } else if (oldFov != null) {
+            int fov = client.options.getFov().getValue();
+            int next = Math.min(oldFov, fov + Math.max(1, (oldFov - fov) / 2));
+            client.options.getFov().setValue(next);
+            if (next >= oldFov) oldFov = null;
         }
 
         if (client.player == null || client.world == null) return;
