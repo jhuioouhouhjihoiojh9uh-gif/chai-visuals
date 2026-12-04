@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "chaivisuals",
+  "version": "1.0.0",
+  "name": "Chai Visuals",
+  "description": "HUD, zoom, fullbright and manual waypoints",
+  "environment": "client",
+  "entrypoints": { "client": ["chai.visuals.ChaiVisuals"] },
+  "depends": { "fabricloader": ">=0.18.0", "minecraft": "1.21.11", "java": ">=21", "fabric-api": "*" }
+}
